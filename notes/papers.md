@@ -145,4 +145,5 @@ the paper must say how we differ; **Cite** = background.
 - **Kubernetes Workload API:**
   [v1.35](https://www.kubernetes.io/blog/2025/12/29/kubernetes-v1-35-introducing-workload-aware-scheduling/) /
   [v1.37](https://kubernetes.io/blog/2026/09/08/kubernetes-v1-37-advancing-workload-aware-scheduling/),
-  mutable `minCount`. Position.
+  `gang.minCount` mutable through the Job's `spec.scheduling` (a mutable PodGroup `minCount`
+  is unverified). Position.

@@ -97,11 +97,18 @@ how its membership changes, what the scheduler can do to it, and how it relates 
 
 ## Open questions
 
-1. **Is k-of-n the primitive, or a special case?** A generalisation is `Group(U, children)`,
-   where `U(completed set)` is a utility and Select(k) is a step at k. More expressive
-   utilities make the scheduler's problem harder; TetriSched needs a MILP for this.
-2. **Should groupings be one construct or several?** One `Group(U, ...)` with predicates and
-   a membership policy, or a small set of named shapes.
-3. **Who owns membership?** The application knows which member is expendable (bias in RL,
-   replacement in PBT). The scheduler knows how much the group should get.
+A proposed answer to all three is the `grouping` package:
+[grouping.go](../../pkg/grouping/grouping.go) holds the interface the scheduler implements,
+[library.go](../../pkg/grouping/library.go) the shapes built from it, and
+[workloads/](../../pkg/grouping/workloads/) one file per workload.
+
+1. **Is k-of-n the primitive, or a special case?** A special case. The proposed design has
+   one `Group` with a symmetric value function `Eval` over member contributions and time;
+   `Select(k)` is a step at k. Scheduling stays solver-free by passing sampled scenarios
+   rather than solving a MILP as TetriSched does.
+2. **Should groupings be one construct or several?** One. Two constructors (`Leaf`,
+   `Group`) express all nine groupings; the named shapes are derived forms.
+3. **Who owns membership?** The application owns the generator (what to add or replace) and
+   can protect members. The scheduler decides how many run and which, within the group's
+   size range.
 
