@@ -14,8 +14,10 @@ import (
 // completes, so more workers have value through finishing sooner, and the
 // restart cost stops the scheduler resizing for small gains.
 
-// DDP trains with 2 to 8 copies of worker. A worker reports "complete" when
-// training has finished.
+// DDP trains with 2 to 8 copies of worker. Workers report "steps" and
+// "throughput" as training runs, and "complete" when it has finished. One
+// worker forecasts the remaining steps as RemainingWork and the gang's
+// Speedup against its size, which the notes expect to be concave.
 func DDP(worker grouping.Leaf, d grouping.Urgency) grouping.Group {
 	value := grouping.ValueFunc(func(rs []grouping.Report, t time.Duration) float64 {
 		if anyMetricReached(rs, "complete") {

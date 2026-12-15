@@ -23,7 +23,8 @@ import (
 // its restart cost.
 
 // SparkDriver is the job's driver pod. It reports "progress", the fraction of
-// tasks done, and should forecast its finish time for a given executor count.
+// tasks done, and should forecast its RemainingWork and its Speedup against
+// the executor count.
 func SparkDriver(template string) grouping.Leaf {
 	return grouping.Leaf{
 		Work:  grouping.Pod{Template: template},
@@ -33,6 +34,8 @@ func SparkDriver(template string) grouping.Leaf {
 
 // SparkExecutor is one executor pod. It reports "throughput", its normalised
 // task rate. restart is the work lost with its cached and shuffle data.
+// Throughput can fall in a later report, so SparkExecutors' Sum breaks the
+// Eval contract.
 func SparkExecutor(template string, restart time.Duration) grouping.Leaf {
 	return grouping.Leaf{
 		Work:  grouping.Pod{Template: template},

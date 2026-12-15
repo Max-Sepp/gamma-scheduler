@@ -12,7 +12,8 @@ import (
 // as soon as one shard fails for good. The value of CI is knowing the answer,
 // pass or fail, early: the job is worth d(t) once all shards have passed or
 // any has failed. Because a failure also gives the answer, the urgency curve
-// makes shards that often fail worth running first.
+// makes shards that often fail worth running first. Each shard reports
+// "progress" and forecasts its RemainingWork and PFail from CI history.
 
 // CI runs every shard with retries and fails fast.
 func CI(retries int, d grouping.Urgency, shards ...grouping.Leaf) grouping.Group {

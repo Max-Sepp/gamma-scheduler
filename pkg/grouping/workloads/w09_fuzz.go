@@ -9,6 +9,11 @@ import "github.com/Max-Sepp/gamma-scheduler/pkg/grouping"
 // entirely from progress reports. A fuzzer that keeps finding new edges has a
 // high marginal value and keeps its resources; one that has plateaued adds
 // little and is the first to be stopped. The job never ends on its own.
+//
+// The value is a coverage level; the notes call it a rate of new edges. With
+// no end, maximising the final level is undefined, so the objective must
+// value it as a flow or over a horizon. Each report resends the whole edge
+// set, which is too large to send often through the API server.
 
 // Edges returns the edges in a report: a fuzzer's own "edges" set, or for a
 // group, the edges of all its children.

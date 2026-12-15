@@ -134,6 +134,25 @@ the paper must say how we differ; **Cite** = background.
 
 ---
 
+## For the objective proposals
+
+Not yet in the top ten. Named in
+[objective-proposals.md](research-exploration/objective-proposals.md) as prior work to
+check; details unverified.
+
+- **Kelly, Maulloo and Tan (1998):** rate control, shadow prices and proportional fairness.
+  Basis of proposals A and E.
+- **Ng, Harada and Russell (ICML 1999):** potential-based reward shaping. Proposal C.
+- **RED and ECN:** congestion signals for proposal E.
+- **Amos et al. (NeurIPS 2018):** differentiable model-predictive control. Proposal F.
+- **Decima (SIGCOMM 2019):** graph embeddings of job DAGs for learned scheduling. C and F.
+- **3Sigma (EuroSys 2018):** plan-ahead with runtime distributions. B and F.
+- **Shockwave (NSDI 2023):** dynamic market for ML clusters. D and E.
+- **LCBench:** tabular learning curves for the W1 replayer in
+  [objective-experiment.md](research-exploration/objective-experiment.md).
+
+---
+
 ## Systems docs to read
 
 - **Kueue:** [elastic workloads](https://kueue.sigs.k8s.io/docs/concepts/elastic_workload/),

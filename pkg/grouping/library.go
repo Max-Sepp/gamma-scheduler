@@ -91,7 +91,13 @@ type Projection func(Report) float64
 type Normaliser func(float64) float64
 
 // Urgency is how much a result is worth at time t, in [0, 1] and
-// non-increasing. It is what makes finishing sooner worth something.
+// non-increasing. It is what makes finishing sooner worth something, and the
+// only thing that does: with NoUrgency, delay costs nothing.
+//
+// With remaining work W at rate x the finish time is W/x. GraceThenLinear is
+// concave in x past its grace period; HalfLife is S-shaped and Deadline is a
+// step, so neither suits a price-based scheduler that needs concave values
+// (notes/research-exploration/objective-proposals.md, proposal A).
 type Urgency func(t time.Duration) float64
 
 // SuccessCount is 1 for a succeeded child, else 0.

@@ -3,9 +3,12 @@
 //
 // Leaves are pods. A Group values its children's reports with Eval, a score
 // in [0, 1] that ignores report order, never drops when reports are added and
-// never rises with time. The scheduler prices each member by how much the
-// group's expected Eval drops without it, and runs the most valuable members
-// across all jobs. A Root's value is Weight * Eval.
+// never rises with time. A Root's value is Weight * Eval. The scheduler
+// values a choice of what to run by calling Eval on sampled future reports;
+// how it turns those values into run, stop, pause and resize decisions is its
+// own policy and not part of this contract (see
+// notes/research-exploration/optimisation-objective.md). Values should
+// describe what the application wants, not anticipate a pricing rule.
 //
 // The application's Generator decides which children exist. The scheduler
 // decides which of them run, within Size and each leaf's Props.
@@ -256,11 +259,12 @@ type Hinter interface {
 	Hint(v View) Hint
 }
 
-// Hint is the expected number of future members and the expected marginal
-// value of each.
+// Hint describes the members a Generator expects to emit: how many, and the
+// work each will need. The scheduler derives what they are worth from Eval
+// and sampled futures, so a Hint carries no value of its own.
 type Hint struct {
-	Count         int
-	MarginalValue float64
+	Count int
+	Work  *Dist // resource-seconds per member; nil if unknown
 }
 
 // Unbounded as Size.Hi or a Rep count means no limit.
@@ -302,9 +306,31 @@ type Reporter interface {
 }
 
 // Forecast is a leaf's expected future output. FinishIn is 0 if unknown.
+//
+// RemainingWork, Speedup and PFail are optional and let the scheduler turn a
+// forecast into a finish-time distribution for any allocation it considers:
+// with remaining work W at rate x, P(finish by D) = F_W(x D). They describe
+// the leaf's own work, so no cluster state is needed to fill them in.
 type Forecast struct {
 	Points   []ForecastPoint // in increasing order of After
 	FinishIn time.Duration
+
+	RemainingWork *Dist          // resource-seconds; nil if unknown
+	Speedup       []SpeedupPoint // in increasing order of Size; nil if linear
+	PFail         float64        // probability of failing before finishing
+}
+
+// Dist is a distribution given by quantiles at fixed levels.
+type Dist struct {
+	Levels    []float64 // increasing, in (0, 1), e.g. 0.1, 0.5, 0.9
+	Quantiles []float64 // non-decreasing, one per level
+}
+
+// SpeedupPoint is a group's throughput at one size, relative to size 1. A
+// leaf that reports for its gang or executor pool (DDP, Spark) fills it in.
+type SpeedupPoint struct {
+	Size       int
+	Throughput float64
 }
 
 // ForecastPoint is the expected output after a given time from now.

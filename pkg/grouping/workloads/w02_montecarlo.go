@@ -16,7 +16,11 @@ import (
 // samples so far.
 //
 // The value is d(t) once the interval is narrow enough. Strictly this is not
-// monotone: a new batch of samples can widen the interval estimate.
+// monotone: a new batch of samples can widen the interval estimate. Being a
+// step, it also gives a narrowing interval no value until it crosses eps; a
+// smooth alternative is min(1, eps/h) for half-width h. The Moments already
+// give the variance, so the scheduler can compute the samples still needed
+// without a forecast.
 
 // MonteCarlo samples from copies of stream until the mean is known to within
 // eps, or until deadline.

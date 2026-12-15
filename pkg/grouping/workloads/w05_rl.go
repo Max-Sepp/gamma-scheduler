@@ -23,7 +23,7 @@ import (
 
 // PromptGroup samples one prompt g times. pInformative estimates, from the
 // samples so far, the probability that the rewards will not all be equal. The
-// group fails as soon as that probability is 0.
+// group fails as soon as that probability is 0. Samples report "reward".
 func PromptGroup(sample grouping.Leaf, g int, pInformative func([]grouping.Report) float64) grouping.Group {
 	nodes := make([]grouping.Node, g)
 	for i := range nodes {
